@@ -52,7 +52,8 @@
       const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
       progress.style.transform = `scaleX(${Math.min(1, Math.max(0, window.scrollY / maxScroll))})`;
       if (header) header.classList.toggle('is-scrolled', window.scrollY > 22);
-      backToTop.classList.toggle('is-shown', window.scrollY > 740);
+      // The footer already has a back-to-top link.
+      backToTop.classList.toggle('is-shown', window.scrollY > 740 && maxScroll - window.scrollY > 120);
     }
     window.addEventListener('scroll', () => {
       if (pendingScroll) return;

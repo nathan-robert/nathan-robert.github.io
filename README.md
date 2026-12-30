@@ -1,19 +1,21 @@
 # Nathan Robert — E-portfolio
 
-**[Voir le portfolio](https://nathan-robert.github.io/)**
+**[Portfolio en français](https://nathan-robert.github.io/?lang=fr) · [English portfolio](https://nathan-robert.github.io/?lang=en) · [Projet NuExtract3](https://nathan-robert.github.io/?lang=fr#nuextract)**
 
 Portfolio bilingue **anglais / français** de Nathan Robert, étudiant ingénieur en informatique à l’ENSEEIHT et freelance en IA & Machine Learning chez CPMS.
 
 ## Contenu
 
 - **Parcours et compétences** : formation à l’ENSEEIHT, prépa MP2I / MPI, intelligence artificielle, NLP et développement logiciel.
-- **Projets** : classification documentaire chez CPMS, simulation de football, Pymon et prédiction de l’expansion urbaine de New Delhi.
+- **Projets** : classification documentaire chez CPMS avec NuExtract3 et LoRA, simulation de football, Pymon et prédiction de l’expansion urbaine de New Delhi.
 - **Expériences** : stage CPMS en fine-tuning de modèles de langage, puis activité freelance.
 - **Mobilité** : objectif de double diplôme à Georgia Tech et intérêt pour Polytechnique Montréal.
 - **Engagements** : football, force athlétique et bénévolat aux Restos du Cœur.
 - **Contact** : LinkedIn, profil GitHub et CV français / anglais téléchargeables.
 
-Le site propose une navigation adaptée au mobile, des filtres de projets et des fiches détaillées en deux langues.
+Le site indique ma recherche de stage de 8 semaines minimum à partir de juin 2027. Le paramètre `?lang=fr` ou `?lang=en` permet de partager une version précise du portfolio.
+
+La fiche NuExtract3 compare la classification de texte par OCR et CamemBERT à une approche multimodale. Les trois exemples interactifs sont fictifs et leurs résultats sont simulés dans le navigateur. Le site ne charge aucun modèle et ne collecte aucun document.
 
 ## Fonctionnement
 

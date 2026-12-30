@@ -27,25 +27,25 @@
 
     const projects = {
       'document-ai': {
-        tags: ['Python', 'OCR', 'NLP', 'BERT', 'FastAPI'],
+        tags: ['NuExtract3', 'LoRA', 'PyTorch', 'CamemBERT', 'OCR'],
         en: {
-          eyebrow: 'Applied AI · CPMS',
-          title: 'From documents to structured decisions.',
-          intro: 'A document classification workflow connecting text extraction, language models and application integration.',
+          eyebrow: 'CPMS · Freelance',
+          title: 'What makes an invoice an invoice?',
+          intro: 'A price and a total appear on both estimates and invoices. I explored how the layout and text of a page can help tell them apart.',
           sections: [
-            ['The challenge', 'Medical and administrative documents arrive in different formats. The goal is to turn their text into a useful document category while handling scanned pages, variable layouts and long content.'],
-            ['My contribution', 'I work on dataset preparation, OCR and text extraction, BERT-family document classification, performance evaluation and integration through a FastAPI interface. The workflow brings the successive steps together, from an input file to a predicted class.'],
-            ['What I learned', 'Building an applied AI workflow means paying attention to the data as well as the model: consistent labels, reliable text extraction, meaningful evaluation and a clear interface for the application that will use it.']
+            ['Two ways to read a page', 'In my first approach, OCR extracts the text and CamemBERT classifies it. NuExtract3 is a vision-language model. It takes the page image as input, so it can also use where a heading, table or total appears.'],
+            ['Fine-tuning with LoRA', 'I paired document images with their expected category in JSON. Using LoRA, I trained small sets of additional weights on a GPU while keeping the base model frozen. I also used this approach to distinguish different types of invoices.'],
+            ['Two ways to measure errors', 'I compared predictions before and after fine-tuning on the same examples. I checked both the exact category and whether the document entered the correct workflow. Mistaking a prescription for an estimate is a classification error, but both stay out of the invoice workflow. Mistaking an estimate for an invoice changes the routing too.']
           ]
         },
         fr: {
-          eyebrow: 'IA appliquée · CPMS',
-          title: 'Des documents aux décisions structurées.',
-          intro: 'Une chaîne de classification documentaire qui relie extraction de texte, modèles de langage et intégration applicative.',
+          eyebrow: 'CPMS · Freelance',
+          title: 'Comment reconnaître une facture ?',
+          intro: 'Un devis et une facture peuvent afficher les mêmes tarifs et le même total. J’ai étudié comment le texte et la mise en page permettent de les distinguer.',
           sections: [
-            ['Le défi', 'Les documents médicaux et administratifs se présentent sous des formats variés. L’objectif est de déterminer leur catégorie à partir du texte, en tenant compte des pages numérisées, des mises en page différentes et des contenus longs.'],
-            ['Ma contribution', 'Je travaille sur la préparation des jeux de données, l’OCR et l’extraction de texte, la classification par des modèles de la famille BERT, l’évaluation des performances et l’intégration via une interface FastAPI. Cette chaîne relie les différentes étapes, du fichier d’entrée à la classe prédite.'],
-            ['Ce que j’en retiens', 'Construire une solution d’IA appliquée demande autant d’attention aux données qu’au modèle : des annotations cohérentes, une extraction fiable, une évaluation pertinente et une interface claire pour l’application qui utilisera les prédictions.']
+            ['Deux façons de lire une page', 'Dans ma première approche, un outil de reconnaissance de caractères (OCR) extrait le texte, puis CamemBERT le classe. NuExtract3 associe vision et langage. Il reçoit directement l’image de la page et peut aussi exploiter la position d’un titre, d’un tableau ou d’un total.'],
+            ['Adapter NuExtract3 avec LoRA', 'J’ai associé chaque image à la catégorie attendue au format JSON. Avec LoRA, j’ai entraîné sur GPU un petit ensemble de paramètres supplémentaires en gardant les poids du modèle de base fixes. J’ai aussi utilisé cette méthode pour distinguer plusieurs types de factures.'],
+            ['Mesurer les conséquences d’une erreur', 'J’ai comparé les prédictions avant et après entraînement sur les mêmes exemples. J’ai évalué séparément la catégorie exacte et l’orientation du document. Si le modèle confond une ordonnance avec un devis, la catégorie est fausse mais les deux restent hors du circuit des factures. S’il confond un devis avec une facture, il se trompe aussi de circuit.']
           ]
         }
       },
@@ -195,6 +195,7 @@
         dialog.setAttribute('aria-modal', 'true');
         dialog.dataset.fallbackDialog = 'true';
       }
+      dialog.scrollTop = 0;
       const firstButton = $('button', dialog);
       if (firstButton) firstButton.focus({ preventScroll: true });
     }
@@ -270,6 +271,14 @@
     const creditsButton = $('#credits-open');
     if (creditsButton) creditsButton.addEventListener('click', () => openDialog(creditsDialog, creditsButton));
 
+    const sampleButtons = $$('[data-sample]');
+    const sampleParts = $$('[data-example]');
+    sampleButtons.forEach(button => button.addEventListener('click', () => {
+      sampleButtons.forEach(option => option.setAttribute('aria-pressed', String(option === button)));
+      sampleParts.forEach(part => { part.hidden = part.dataset.example !== button.dataset.sample; });
+    }));
+
+    const defaultDescription = $('meta[name="description"]')?.content;
     function setLanguage(nextLanguage, save) {
       language = nextLanguage === 'fr' ? 'fr' : 'en';
       document.documentElement.lang = language;
@@ -289,8 +298,8 @@
         : 'Nathan Robert — AI & Software Engineering';
       const description = $('meta[name="description"]');
       if (description) description.content = language === 'fr'
-        ? 'E-portfolio de Nathan Robert, élève ingénieur à l’ENSEEIHT et freelance en IA et machine learning. Projets, expériences chez CPMS et ambitions internationales.'
-        : 'Nathan Robert’s e-portfolio. ENSEEIHT engineering student and AI & machine learning freelancer. Projects, experience at CPMS and international ambitions.';
+        ? 'Nathan Robert, élève ingénieur à l’ENSEEIHT et freelance en IA chez CPMS. Projet NuExtract3 et recherche de stage de 8 semaines minimum dès juin 2027.'
+        : defaultDescription;
       const openGraphTitle = $('meta[property="og:title"]');
       const openGraphDescription = $('meta[property="og:description"]');
       if (openGraphTitle) openGraphTitle.content = document.title;
@@ -298,6 +307,11 @@
       updateMenuLabel();
       if (activeProject && projectDialog && projectDialog.open) renderProject(activeProject);
       if (save) {
+        const url = new URL(window.location.href);
+        if (url.searchParams.has('lang') && url.protocol.startsWith('http')) {
+          url.searchParams.set('lang', language);
+          window.history.replaceState(window.history.state, '', url);
+        }
         try { window.localStorage.setItem(storageKey, language); } catch (_) { /* Storage may be unavailable on file:// or in private mode. */ }
       }
       document.dispatchEvent(new CustomEvent('portfolio:languagechange', { detail: { language } }));
@@ -378,6 +392,19 @@
     }
     filterButtons.forEach(button => button.addEventListener('click', () => filterProjects(button.dataset.filter)));
     if (filterButtons.length) filterProjects('all');
+
+    // An internal link must still work after filtering the featured project out.
+    const featuredProject = $('#nuextract');
+    function showFeaturedProject() {
+      if (featuredProject?.hidden) filterProjects('all');
+    }
+    $$('a[href="#nuextract"]').forEach(link => link.addEventListener('click', showFeaturedProject));
+    window.addEventListener('hashchange', () => {
+      if (window.location.hash === '#nuextract' && featuredProject?.hidden) {
+        showFeaturedProject();
+        featuredProject.scrollIntoView();
+      }
+    });
 
     // An optional GitHub account is shown only when an explicit valid URL is supplied.
     const githubValue = config.github || (config.links && config.links.github) || '';
@@ -479,7 +506,7 @@
       scrollQueued = false;
       if (!sections.length) return;
       const marker = Math.min(window.innerHeight * 0.35, 240);
-      let active = sections[0].id;
+      let active = '';
       sections.forEach(section => { if (section.getBoundingClientRect().top <= marker) active = section.id; });
       if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 8) active = sections[sections.length - 1].id;
       navLinks.forEach(link => {
@@ -501,7 +528,8 @@
 
     let storedLanguage = 'en';
     try { storedLanguage = window.localStorage.getItem(storageKey) || 'en'; } catch (_) { /* English remains the default. */ }
-    setLanguage(storedLanguage, false);
+    const requestedLanguage = new URLSearchParams(window.location.search).get('lang');
+    setLanguage(['en', 'fr'].includes(requestedLanguage) ? requestedLanguage : storedLanguage, false);
     updateActiveSection();
   }
 

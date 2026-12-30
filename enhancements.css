@@ -14,8 +14,9 @@
 .brand:hover .monogram { transform: translateY(-2px); }
 
 /* Make the hero feel like an editorial cover rather than a standard landing page. */
+main { overflow-x: clip; }
 .hero { position: relative; isolation: isolate; }
-.hero::before { content: ''; position: absolute; z-index: -1; pointer-events: none; inset: -55px -5% -35px; background: radial-gradient(ellipse 43% 62% at 85% 42%, rgba(107,139,112,.105), transparent 83%), radial-gradient(ellipse 47% 45% at 3% 98%, rgba(181,190,150,.052), transparent 90%); }
+.hero::before { content: ''; position: absolute; z-index: -1; pointer-events: none; inset: -55px 0 -35px; background: radial-gradient(ellipse 43% 62% at 85% 42%, rgba(107,139,112,.105), transparent 83%), radial-gradient(ellipse 47% 45% at 3% 98%, rgba(181,190,150,.052), transparent 90%); }
 .hero h1 em { background: linear-gradient(114deg, #c5e5cd 10%, #e1e8d0 50%, #a9d8bb 94%); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
 .hero-visual { transform-style: preserve-3d; }
 .portrait-frame { box-shadow: 0 26px 80px rgba(0,0,0,.20), 0 0 0 1px rgba(212,240,216,.11); }
@@ -101,7 +102,7 @@
 
 @media (max-width: 800px) {
   .scroll-cue { display: none; }
-  .hero::before { inset: -15px -10% -35px; }
+  .hero::before { inset: -15px 0 -35px; }
   .back-to-top { right: 18px; bottom: 18px; width: 42px; height: 42px; }
 }
 @media (hover: none), (pointer: coarse) {
